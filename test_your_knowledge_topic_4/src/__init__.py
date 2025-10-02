@@ -1,1 +1,0 @@
-python -m unittest discover -s tests -t . -p "test_*.py" -v
