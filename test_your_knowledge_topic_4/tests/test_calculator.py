@@ -1,17 +1,12 @@
-# Student name: kaustubh Singh Naulia
-# Student ID:
-
 import unittest
-
-from calculator import Calculator
+from src.calculator import Calculator
 
 class TestCalculator(unittest.TestCase):
     def setUp(self):
-        pass
+        self.calc = Calculator()
 
     def test_initial_answer(self):
-        calc = Calculator()
-        self.assertEqual(0, calc.get_answer())
+        self.assertEqual(0, self.calc.get_answer())
     
     # Addition tests with different scenarios
     def test_adding_single_positive_value(self):
@@ -147,10 +142,11 @@ class TestCalculator(unittest.TestCase):
     def test_very_small_decimals(self):
         self.calc.add(0.001).add(0.002)
         self.assertAlmostEqual(self.calc.get_answer(), 0.003)
-    
+
     def test_mixing_large_and_small(self):
         self.calc.add(1000000).subtract(0.5)
         self.assertAlmostEqual(self.calc.get_answer(), 999999.5)
+
 
 if __name__ == '__main__':
     unittest.main()
