@@ -24,3 +24,20 @@ def test_book_standard_ok():
 def test_reference_items_cannot_be_borrowed():
     result = can_borrow("ReferenceOnly", 30, 7, 0.0, False, False)
     assert result is False
+
+def test_book_standard_ok():
+    result = can_borrow("Book", 25, 14, 0.0, False, False)
+    assert result is True
+
+def test_reference_items_cannot_be_borrowed():
+    result = can_borrow("ReferenceOnly", 30, 7, 0.0, False, False)
+    assert result is False
+
+# new age-based tests
+def test_age_restricted_blocks_teen():
+    result = can_borrow("AgeRestricted18Plus", 16, 7, 0.0, False, False)
+    assert result is False
+
+def test_kids_only_blocks_adult():
+    result = can_borrow("KidsOnly", 25, 7, 0.0, False, False)
+    assert result is False
