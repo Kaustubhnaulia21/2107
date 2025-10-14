@@ -1,4 +1,4 @@
-'''
+"""
 The method you are testing is:
     can_borrow(item_type, patron_age, length_of_loan, outstanding_fees, gardening_training, carpentry_training)
 
@@ -13,6 +13,14 @@ The data type of each parameter is:
 You can assume that the can_borrow method is already imported into this python module,
 so you can call "can_borrow" directly.
 
-Author:
-Student ID:
-'''
+Author: Kaustubh Singh Naulia
+Student ID: 35667907
+"""
+
+def test_book_standard_ok():
+    result = can_borrow("Book", 25, 14, 0.0, False, False)
+    assert result is True
+
+def test_reference_items_cannot_be_borrowed():
+    result = can_borrow("ReferenceOnly", 30, 7, 0.0, False, False)
+    assert result is False
