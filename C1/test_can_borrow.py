@@ -17,13 +17,6 @@ Author: Kaustubh Singh Naulia
 Student ID: 35667907
 """
 
-def test_book_standard_ok():
-    result = can_borrow("Book", 25, 14, 0.0, False, False)
-    assert result is True
-
-def test_reference_items_cannot_be_borrowed():
-    result = can_borrow("ReferenceOnly", 30, 7, 0.0, False, False)
-    assert result is False
 
 def test_book_standard_ok():
     result = can_borrow("Book", 25, 14, 0.0, False, False)
@@ -33,7 +26,6 @@ def test_reference_items_cannot_be_borrowed():
     result = can_borrow("ReferenceOnly", 30, 7, 0.0, False, False)
     assert result is False
 
-# new age-based tests
 def test_age_restricted_blocks_teen():
     result = can_borrow("AgeRestricted18Plus", 16, 7, 0.0, False, False)
     assert result is False
@@ -41,3 +33,28 @@ def test_age_restricted_blocks_teen():
 def test_kids_only_blocks_adult():
     result = can_borrow("KidsOnly", 25, 7, 0.0, False, False)
     assert result is False
+
+def test_blocked_fees_cannot_borrow():
+    result = can_borrow("DVD", 25, 7, 50.0, False, False)
+    assert result is False
+
+def test_over_max_length_not_allowed():
+    result = can_borrow("Magazine", 25, 30, 0.0, False, False)
+    assert result is False
+
+# new training tests
+def test_gardening_tool_needs_training():
+    result = can_borrow("GardeningTool", 25, 7, 0.0, False, False)
+    assert result is False
+
+def test_gardening_tool_with_training_is_ok():
+    result = can_borrow("GardeningTool", 25, 7, 0.0, True, False)
+    assert result is True
+
+def test_carpentry_tool_needs_training():
+    result = can_borrow("CarpentryTool", 25, 7, 0.0, False, False)
+    assert result is False
+
+def test_carpentry_tool_with_training_is_ok():
+    result = can_borrow("CarpentryTool", 25, 7, 0.0, False, True)
+    assert result is True
