@@ -16,4 +16,3 @@ so you can call "can_borrow" directly.
 Author:
 Student ID:
 '''
-
