@@ -13,7 +13,7 @@ Student ID: 35667907
 """
 
 import unittest
-import pytest  # only used for the invalid input checks with raises if you prefer
+import pytest  
 
 class TestCalculateDiscount(unittest.TestCase):
     # -----------------------------
