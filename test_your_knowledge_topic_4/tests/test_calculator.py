@@ -5,10 +5,11 @@ class TestCalculator(unittest.TestCase):
     def setUp(self):
         self.calc = Calculator()
 
+    # 1️⃣ Initialization
     def test_initial_answer(self):
         self.assertEqual(0, self.calc.get_answer())
-    
-    # Addition tests with different scenarios
+
+    # 2️⃣ Basic Addition and Subtraction
     def test_adding_single_positive_value(self):
         self.calc.add(42)
         self.assertEqual(self.calc.get_answer(), 42)
@@ -17,15 +18,6 @@ class TestCalculator(unittest.TestCase):
         self.calc.add(10).add(20).add(30)
         self.assertEqual(self.calc.get_answer(), 60)
     
-    def test_adding_decimals(self):
-        self.calc.add(1.5).add(2.3)
-        self.assertAlmostEqual(self.calc.get_answer(), 3.8)
-    
-    def test_adding_negative_values(self):
-        self.calc.add(-15).add(-25)
-        self.assertEqual(self.calc.get_answer(), -40)
-    
-    # Subtraction tests
     def test_subtracting_from_initial_zero(self):
         self.calc.subtract(10)
         self.assertEqual(self.calc.get_answer(), -10)
@@ -33,6 +25,15 @@ class TestCalculator(unittest.TestCase):
     def test_subtracting_multiple_times(self):
         self.calc.add(100).subtract(30).subtract(20)
         self.assertEqual(self.calc.get_answer(), 50)
+
+    # 3️⃣ Handling Negatives and Decimals
+    def test_adding_negative_values(self):
+        self.calc.add(-15).add(-25)
+        self.assertEqual(self.calc.get_answer(), -40)
+    
+    def test_adding_decimals(self):
+        self.calc.add(1.5).add(2.3)
+        self.assertAlmostEqual(self.calc.get_answer(), 3.8)
     
     def test_subtracting_negative_increases_value(self):
         self.calc.add(10).subtract(-5)
@@ -41,8 +42,8 @@ class TestCalculator(unittest.TestCase):
     def test_subtracting_decimal_values(self):
         self.calc.add(10.5).subtract(3.2)
         self.assertAlmostEqual(self.calc.get_answer(), 7.3)
-    
-    # Multiplication tests
+
+    # 4️⃣ Multiplication
     def test_multiplying_positive_values(self):
         self.calc.add(6).multiply(7)
         self.assertEqual(self.calc.get_answer(), 42)
@@ -62,8 +63,8 @@ class TestCalculator(unittest.TestCase):
     def test_multiplying_decimals(self):
         self.calc.add(2.5).multiply(4.0)
         self.assertAlmostEqual(self.calc.get_answer(), 10.0)
-    
-    # Power tests
+
+    # 5️⃣ Power / Exponentiation
     def test_power_of_two(self):
         self.calc.add(3).power(2)
         self.assertEqual(self.calc.get_answer(), 9)
@@ -91,8 +92,8 @@ class TestCalculator(unittest.TestCase):
     def test_negative_base_with_odd_power(self):
         self.calc.add(-3).power(3)
         self.assertEqual(self.calc.get_answer(), -27)
-    
-    # Reset tests
+
+    # 6️⃣ Reset Functionality
     def test_reset_returns_to_zero(self):
         self.calc.add(50).multiply(2).reset()
         self.assertEqual(self.calc.get_answer(), 0)
@@ -104,8 +105,8 @@ class TestCalculator(unittest.TestCase):
     def test_multiple_resets(self):
         self.calc.add(10).reset().add(20).reset()
         self.assertEqual(self.calc.get_answer(), 0)
-    
-    # Method chaining tests
+
+    # 7️⃣ Method Chaining
     def test_chain_addition_and_multiplication(self):
         result = self.calc.add(5).add(3).multiply(2).get_answer()
         self.assertEqual(result, 16)
@@ -117,8 +118,8 @@ class TestCalculator(unittest.TestCase):
     def test_chain_with_reset_in_middle(self):
         result = self.calc.add(50).multiply(2).reset().add(7).get_answer()
         self.assertEqual(result, 7)
-    
-    # Complex calculation tests
+
+    # 8️⃣ Complex Realistic Scenarios
     def test_calculate_average_scenario(self):
         # (100 + 200 + 300) / 3 = 200
         self.calc.add(100).add(200).add(300).multiply(1/3)
@@ -133,8 +134,8 @@ class TestCalculator(unittest.TestCase):
         # Start with 1000, subtract 100, multiply by 1.1 (10% increase)
         self.calc.add(1000).subtract(100).multiply(1.1)
         self.assertAlmostEqual(self.calc.get_answer(), 990.0)
-    
-    # Edge cases
+
+    # 9️⃣ Edge and Extreme Values
     def test_very_large_numbers(self):
         self.calc.add(1e10).add(5e10)
         self.assertAlmostEqual(self.calc.get_answer(), 6e10)
