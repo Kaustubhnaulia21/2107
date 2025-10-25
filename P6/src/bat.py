@@ -1,31 +1,18 @@
-'''
-Author: Charlotte Pierce
-
-Assignment code for FIT2107 Software Quality and Testing.
-Not to be shared or distributed without permission.
-'''
-
 from src.bat_ui import BatUI
 from src.data_mgmt import DataManager
 
 
-class Bat:
+class Bat():
     '''
-    Initializes BAT data and drives the application loop.
+    This class is responsible for initialising BAT data and executing
+    the BAT software.
     '''
 
     def run(self):
-        '''
-        Launch BAT.
+        data_manager = DataManager()
 
-        Create the data manager, build the UI with loaded data,
-        then iterate through screens until the quit screen is reached.
-        '''
-        dm = DataManager()
-        ui = BatUI(dm)
-
+        ui = BatUI(data_manager)
         while ui.get_current_screen() != "QUIT":
             ui.run_current_screen()
 
-        # Execute the quit screen once after the loop ends
-        ui.run_current_screen()
+        ui.run_current_screen()  # run the quit screen
