@@ -1,0 +1,69 @@
+# Cache the virtual environment to speed up jobs and fix permissions
+cache:
+  key:
+    # Create a new cache only when the requirements file changes
+    files:
+      - requirements.txt
+  # Cache the contents of the venv directory
+  paths:
+    - venv/
+
+variables:
+  GIT_STRATEGY: clone
+
+before_script:
+  # --- Setup Python virtual environment ---
+  - git config --global --add safe.directory $CI_PROJECT_DIR
+  - python3 -m venv venv
+  - source venv/bin/activate
+  - pip3 install -r requirements.txt
+  - cd ./bat
+
+# ----------------------------------------------------------------------
+# Static Analysis: Pylint
+# ----------------------------------------------------------------------
+lint-src:
+  tags:
+    - fit2107
+  script:
+    - |
+      echo "Running pylint on source code..."
+      python3 -m pylint src || true
+
+lint-tests:
+  tags:
+    - fit2107
+  script:
+    - |
+      echo "Running pylint on tests..."
+      python3 -m pylint tests || true
+
+# ----------------------------------------------------------------------
+# Static Analysis: Pycodestyle
+# ----------------------------------------------------------------------
+style-src:
+  tags:
+    - fit2107
+  script:
+    - |
+      echo "Checking style for source code..."
+      python3 -m pycodestyle src || true
+
+style-tests:
+  tags:
+    - fit2107
+  script:
+    - |
+      echo "Checking style for tests..."
+      python3 -m pycodestyle tests || true
+
+# ----------------------------------------------------------------------
+# Run Unit Tests
+# ----------------------------------------------------------------------
+test:
+  tags:
+    - fit2107
+  script:
+    - |
+      echo "Running unit tests..."
+      python3 -m unittest discover -s tests -p "test_*.py" -v
