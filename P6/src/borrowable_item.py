@@ -7,21 +7,17 @@ Not to be shared or distributed without permission.
 
 import json
 
-class BorrowableItem():
-    '''
-    Represents any item AAL can loan to patrons.
 
-    Every borrowable item has:
-    - an ID (unique across all items)
-    - a name
-    - a type (one of "Book", "Gardening tool", "Carpentry tool")
-    - a year
-    - a number owned by AAL
-    - a number currently out on loan
+class BorrowableItem:
     '''
+    Model for any loanable AAL item.
+    Tracks ID, name, type ("Book", "Gardening tool", "Carpentry tool"),
+    year, quantity owned, and quantity on loan.
+    '''
+
     def __init__(self):
         '''
-        Initialise a new borrowable item with no data.
+        Start with placeholder values prior to loading real data.
         '''
         self._id = "NO DATA LOADED"
         self._name = "NO DATA LOADED"
@@ -32,9 +28,8 @@ class BorrowableItem():
 
     def load_data(self, json_record):
         '''
-        Load information about a borrowable item from JSON.
-        Sets the item's ID, name, type, year, number owned, and
-        number on loan.
+        Populate fields from a JSON record.
+        Expects keys: item_id, item_name, item_type, year, number_owned, on_loan.
         '''
         self._id = int(json_record["item_id"])
         self._name = json_record["item_name"]
@@ -45,10 +40,11 @@ class BorrowableItem():
 
     def __str__(self):
         '''
-        Create and return a string representation of the item.
+        Return the human-readable description used by the UI.
         '''
-        desc = [f"Item {self._id}: {self._name} ({self._type})"]
-        desc.append(f"Year: {self._year}")
-        desc.append(f"{self._on_loan}/{self._number_owned} on loan")
-
-        return "\n".join(desc)
+        lines = (
+            f"Item {self._id}: {self._name} ({self._type})",
+            f"Year: {self._year}",
+            f"{self._on_loan}/{self._number_owned} on loan",
+        )
+        return "\n".join(lines)

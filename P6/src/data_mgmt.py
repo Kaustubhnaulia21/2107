@@ -12,110 +12,109 @@ from src.patron import Patron
 from src.borrowable_item import BorrowableItem
 import src.config as config
 
-class DataManager():
+
+class DataManager:
     '''
-    Manages catalogue and patron data.
+    Handles loading and saving for both catalogue items and patrons.
     '''
+
     def __init__(self):
         '''
-        Create a new data manager, loading catalogue and patron data
-        from the files specified in the software configuration.
+        Build a manager and immediately load data from files named in config.
         '''
         self._catalogue_data = None
         self.load_catalogue()
+
         self._patron_data = None
         self.load_patrons()
 
     def register_patron(self, patron_name, patron_age):
         '''
-        Register a new patron.
-        It is assumed that the name and age combination is unique with
-        respect to any existing data.
-        The patron is assigned a unique ID, and initialised with zero loans
-        and no training completed.
-            Args:
-                patron_name (string): the patron's name.
-                patron_age (int): the patron's age in years.
+        Create and store a new patron record.
+
+        Assumes the incoming name and age pair is unique.
+        Assigns the next available ID and starts with zero loans and no training.
         '''
         next_id = max(self._patron_data, key=lambda p: p._id)._id + 1
 
-        new_patron = Patron()
-        new_patron.set_new_patron_data(next_id, patron_name, patron_age)
-
-        self._patron_data.append(new_patron)
+        p = Patron()
+        p.set_new_patron_data(next_id, patron_name, patron_age)
+        self._patron_data.append(p)
 
     def load_patrons(self):
         '''
-        Load patron data from the file specified in config.
-        If there is an error loading the data, print an error message
-        and crash the program.
+        Read patrons from disk using the file path from config.
+        On failure, print an error message and exit.
         '''
         try:
-            with open(config.PATRON_DATA, 'r') as f:
-                data = json.load(f)
+            with open(config.PATRON_DATA, 'r', encoding='utf-8') as fh:
+                raw = json.load(fh)
 
-            patrons = []
-            for d in data:
-                new_patron = Patron()
-                new_patron.load_data(d, self._catalogue_data)
-                patrons.append(new_patron)
+            loaded = []
+            for rec in raw:
+                p = Patron()
+                p.load_data(rec, self._catalogue_data)
+                loaded.append(p)
 
-            self._patron_data = patrons
-        except:
-            print("ERROR LOADING PATRON DATA: EXITING.")
-            sys.exit()
+            self._patron_data = loaded
+
+        except Exception as exc:
+            print(f"ERROR LOADING PATRON DATA: {type(exc).__name__}: {exc}")
+            sys.exit(1)
 
     def save_patrons(self):
         '''
-        Save patron data to the file specified in config.
-        Overrites any existing data.
+        Write patrons to disk using the file path from config.
+        Existing content is replaced.
         '''
-        with open(config.PATRON_DATA, 'w') as f:
-            f.write("[")
-            for p in self._patron_data:
-                f.write(json.dumps(p, cls=self.PatronEncoder))
-                if p != self._patron_data[-1]:
-                    f.write(",")
-            f.write("]")
+        with open(config.PATRON_DATA, 'w', encoding='utf-8') as fh:
+            fh.write("[")
+            for idx, patron in enumerate(self._patron_data):
+                fh.write(json.dumps(patron, cls=self.PatronEncoder))
+                if idx != len(self._patron_data) - 1:
+                    fh.write(",")
+            fh.write("]")
 
     def load_catalogue(self):
         '''
-        Load catalogue data from the file specified in config.
-        If there is an error loading the data, print an error message
-        and crash the program.
+        Read catalogue items from disk using the file path from config.
+        On failure, print an error message and exit.
         '''
         try:
-            with open(config.CATALOGUE_DATA, 'r') as f:
-                data = json.load(f)
+            with open(config.CATALOGUE_DATA, 'r', encoding='utf-8') as fh:
+                raw = json.load(fh)
 
             items = []
-            for d in data:
-                new_item = BorrowableItem()
-                new_item.load_data(d)
-                items.append(new_item)
+            for rec in raw:
+                it = BorrowableItem()
+                it.load_data(rec)
+                items.append(it)
 
             self._catalogue_data = items
-        except:
-            print("ERROR LOADING CATALOGUE DATA: EXITING.")
-            sys.exit()
+
+        except Exception as exc:
+            print(f"ERROR LOADING CATALOGUE DATA: {type(exc).__name__}: {exc}")
+            sys.exit(1)
 
     def save_catalogue(self):
         '''
-        Save catalogue data to the file specified in config.
-        Overrites any existing data.
+        Write catalogue items to disk using the file path from config.
+        Existing content is replaced.
         '''
-        with open(config.CATALOGUE_DATA, 'w') as f:
-            f.write("[")
-            for d in self._catalogue_data:
-                f.write(json.dumps(d, cls=self.BorrowableItemEncoder))
-                if d != self._catalogue_data[-1]:
-                    f.write(",")
-            f.write("]")
+        with open(config.CATALOGUE_DATA, 'w', encoding='utf-8') as fh:
+            fh.write("[")
+            for idx, item in enumerate(self._catalogue_data):
+                fh.write(json.dumps(item, cls=self.BorrowableItemEncoder))
+                if idx != len(self._catalogue_data) - 1:
+                    fh.write(",")
+            fh.write("]")
 
+    # -------------------------------------------------------------------------
+    # JSON ENCODERS
+    # -------------------------------------------------------------------------
     class PatronEncoder(json.JSONEncoder):
         '''
-        Translates instances of the Patron class to JSON for
-        saving to file.
+        Convert a Patron instance to a JSON serializable dict.
         '''
         def default(self, obj):
             if isinstance(obj, Patron):
@@ -127,14 +126,19 @@ class DataManager():
                     "gardening_tool_training": obj._gardening_tool_training,
                     "carpentry_tool_training": obj._carpentry_tool_training,
                     "makerspace_training": obj._makerspace_training,
-                    "loans" : [{"item": l._item._id,"due": l._due_date.strftime('%d/%m/%Y')} for l in obj._loans]
+                    "loans": [
+                        {
+                            "item": loan._item._id,
+                            "due": loan._due_date.strftime('%d/%m/%Y'),
+                        }
+                        for loan in obj._loans
+                    ],
                 }
             return super().default(obj)
 
     class BorrowableItemEncoder(json.JSONEncoder):
         '''
-        Translates instances of the BorrowableItem class to JSON for
-        saving to file.
+        Convert a BorrowableItem instance to a JSON serializable dict.
         '''
         def default(self, obj):
             if isinstance(obj, BorrowableItem):
