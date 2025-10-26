@@ -1,16 +1,17 @@
-'''
+﻿'''
 Author: Charlotte Pierce
 
 Assignment code for FIT2107 Software Quality and Testing.
 Not to be shared or distributed without permission.
 '''
 
+
 def is_int(val):
     '''
     Verify if a value is a valid integer.
         Args:
             val: the value to check.
-        
+
         Returns:
             true if the value is a valid integer, otherwise false.
     '''
@@ -26,7 +27,7 @@ def is_float(val):
     Verify if a value is a valid float.
         Args:
             val: the value to check.
-        
+
         Returns:
             true if the value is a valid float, otherwise false.
     '''
