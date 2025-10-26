@@ -1,7 +1,6 @@
 import unittest
 from unittest.mock import patch, Mock
 from src.bat_ui import BatUI
-from src.user_input import read_integer_range
 
 
 class TestBatUIScreen(unittest.TestCase):
@@ -63,30 +62,30 @@ class TestBatUIScreen(unittest.TestCase):
         self.app.run_current_screen()
         self.assertEqual(self.app.get_current_screen(), "QUIT")
 
-    @patch("src.user_input.read_integer_range", return_value=-1)
+    @patch("src.bat_ui.user_input.read_integer_range", return_value=-1)
     def test_menu_pick_negative(self, _):
         self.app.run_current_screen()
         self.assertEqual(self.app.get_current_screen(), "MAIN MENU")
 
-    @patch("src.user_input.read_integer_range", return_value=0)
+    @patch("src.bat_ui.user_input.read_integer_range", return_value=0)
     def test_menu_pick_zero(self, _):
         self.app.run_current_screen()
         self.assertEqual(self.app.get_current_screen(), "MAIN MENU")
 
-    @patch("src.user_input.read_integer_range", return_value=7)
+    @patch("src.bat_ui.user_input.read_integer_range", return_value=7)
     def test_menu_pick_out_of_range(self, _):
         self.app.run_current_screen()
         self.assertEqual(self.app.get_current_screen(), "MAIN MENU")
 
     @patch("builtins.print")
-    @patch("builtins.input", side_effect=["", "abc", "0", "5"])
-    def test_read_integer_range_multiple_invalid_then_valid(self, _inp, _prt):
-        self.ui.run_current_screen()
-        self.assertEqual(self.ui.get_current_screen(), "ACCESS MAKERSPACE")
+    @patch("src.bat_ui.user_input.read_string", side_effect=["", "abc", "0", "5"])
+    def test_read_integer_range_multiple_invalid_then_valid(self, _rstr, _prt):
+        self.app.run_current_screen()
+        self.assertEqual(self.app.get_current_screen(), "ACCESS MAKERSPACE")
 
-    @patch("src.user_input.read_string", side_effect=["0", "7", "abc", "1"])
+    @patch("src.bat_ui.user_input.read_string", side_effect=["0", "7", "abc", "1"])
     def test_reprompting_occurs_inside_read_integer_range(self, mock_read_string):
-        self.ui.run_current_screen()
+        self.app.run_current_screen()
         self.assertEqual(mock_read_string.call_count, 4)
 
 
