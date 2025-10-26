@@ -2,5 +2,5 @@ test:
   tags:
     - fit2107
   script:
-    - cd ./trying_ci
+    - cd C:\Users\Kaustubh\Desktop\fit2107\knau00031-1\trying_ci
     - /usr/local/bin/python3.12 -m unittest -v
