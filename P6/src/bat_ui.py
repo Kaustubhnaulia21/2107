@@ -1,9 +1,4 @@
-﻿﻿'''
-Author: Charlotte Pierce
-
-Assignment code for FIT2107 Software Quality and Testing.
-Not to be shared or distributed without permission.
-'''
+﻿
 import src.user_input as user_input
 import src.data_mgmt as data_mgmt
 import src.search as search
