@@ -5,12 +5,11 @@ Assignment code for FIT2107 Software Quality and Testing.
 Not to be shared or distributed without permission.
 '''
 import src.user_input as user_input
-import src.data_mgmt as data_mgmt
 import src.search as search
 import src.business_logic as logic
-from src.patron import Patron
 
-class BatUI():
+
+class BatUI:
     '''
     This class manages the UI screens of BAT and the transitions between them.
     '''
@@ -36,21 +35,21 @@ class BatUI():
                 "MAIN MENU", "LOAN ITEM", "RETURN ITEM", "SEARCH FOR PATRON", "REGISTER PATRON",
                 "ACCESS MAKERSPACE", and "QUIT".
         '''
-        match self._current_screen:
-            case self._main_menu:
-                return "MAIN MENU"
-            case self._loan_item:
-                return "LOAN ITEM"
-            case self._return_item:
-                return "RETURN ITEM"
-            case self._search_for_patron:
-                return "SEARCH FOR PATRON"
-            case self._register_patron:
-                return "REGISTER PATRON"
-            case self._access_makerspace:
-                return "ACCESS MAKERSPACE"
-            case self._quit:
-                return "QUIT"
+        fn = self._current_screen
+        if fn is self._main_menu:
+            return "MAIN MENU"
+        elif fn is self._loan_item:
+            return "LOAN ITEM"
+        elif fn is self._return_item:
+            return "RETURN ITEM"
+        elif fn is self._search_for_patron:
+            return "SEARCH FOR PATRON"
+        elif fn is self._register_patron:
+            return "REGISTER PATRON"
+        elif fn is self._access_makerspace:
+            return "ACCESS MAKERSPACE"
+        elif fn is self._quit:
+            return "QUIT"
 
     def run_current_screen(self):
         '''
@@ -64,7 +63,7 @@ class BatUI():
         item, search for patron, register patron, validate makerspace access, and quit),
         and transitions to the menu screen the user selects.
 
-        Keeps asking the user for a selection until the enter a valid choice.
+        Keeps asking the user for a selection until they enter a valid choice.
         '''
         print("""
             ------------------------------------------
@@ -78,24 +77,23 @@ class BatUI():
             5. Validate Makerspace Access
             6. Quit
             """)
-        
+
         choice = user_input.read_integer_range('Enter your choice: ', 1, 6)
 
-        match choice:
-            case 1:
-                return self._loan_item
-            case 2:
-                return self._return_item
-            case 3:
-                return self._search_for_patron
-            case 4:
-                return self._register_patron
-            case 5:
-                return self._access_makerspace
-            case 6:
-                return self._quit
-            case _:
-                return self._main_menu
+        if choice == 1:
+            return self._loan_item
+        elif choice == 2:
+            return self._return_item
+        elif choice == 3:
+            return self._search_for_patron
+        elif choice == 4:
+            return self._register_patron
+        elif choice == 5:
+            return self._access_makerspace
+        elif choice == 6:
+            return self._quit
+        else:
+            return self._main_menu
 
     def _loan_item(self):
         '''
@@ -122,10 +120,10 @@ class BatUI():
         item_id = user_input.read_integer('Enter id of item to loan: ')
         item = search.find_item_by_id(item_id, self._data_manager._catalogue_data)
 
-        if item == None:
+        if item is None:
             print("!!! No such item. CANCELLING LOAN.")
         else:
-            print(f"Found {item._type}: {item._name} ({item._year})")
+            print("Found {}: {} ({})".format(item._type, item._name, item._year))
             choice = user_input.read_bool("Is this the item (y/n)? ")
             if choice == 'y':
                 print("Enter details of patron wanting to loan this item...")
@@ -134,29 +132,30 @@ class BatUI():
 
                 patron = search.find_patron_by_name_and_age(name, age, self._data_manager._patron_data)
 
-                if patron == None:
+                if patron is None:
                     print("!!! NO SUCH PATRON. CANCELLING LOAN.")
                 else:
-                    length_of_loan = user_input.read_integer_range("How many days is the loan for (1 - 365)? ", 1, 365)
+                    length_of_loan = user_input.read_integer_range(
+                        "How many days is the loan for (1 - 365)? ", 1, 365
+                    )
                     loan_success = logic.process_loan(patron, item, length_of_loan)
 
                     if loan_success:
-                        print(f"Loan of {item._name} to {patron._name} successfully recorded")
+                        print("Loan of {} to {} successfully recorded".format(item._name, patron._name))
                     else:
-                        print(f"Sorry, {patron._name} is not able to borrow {item._name}")
+                        print("Sorry, {} is not able to borrow {}".format(patron._name, item._name))
             else:
                 print("CANCELLING LOAN")
 
         return self._main_menu
 
-    
     def _return_item(self):
         '''
         The return item menu screen of BAT. Follows the process:
         - ask the user for the name and age of the patron returning the item
         - print a list of loans that user currently has
         - ask for the item ID of the item being returned, and continue asking until
-        a valid item ID is entered
+          a valid item ID is entered
         - process the return of the item
 
         If the process fails at any point (e.g., a patron with the given name and age
@@ -177,10 +176,10 @@ class BatUI():
 
         patron = search.find_patron_by_name_and_age(name, age, self._data_manager._patron_data)
 
-        if patron == None:
+        if patron is None:
             print("!!! NO SUCH PATRON. CANCELLING RETURN.")
         else:
-            print(f"{patron._name}'s active loans:")
+            print("{}'s active loans:".format(patron._name))
             loaned_ids = []
             for l in patron._loans:
                 print(l)
@@ -188,17 +187,17 @@ class BatUI():
 
             choice = user_input.read_integer("Enter the ID of the item to return: ")
             while choice not in loaned_ids:
-                print(f"That is not an ID of an item currently loaned by {patron._name}")
+                print("That is not an ID of an item currently loaned by {}".format(patron._name))
                 choice = user_input.read_integer("Enter the ID of the item to return: ")
 
             logic.process_return(patron, choice)
-            print(f"Return of item from {patron._name} successfully recorded")
+            print("Return of item from {} successfully recorded".format(patron._name))
 
         return self._main_menu
-    
+
     def _search_for_patron(self):
         '''
-        The patron search menu screen of BAT. Allows users to enter a name or age (one 
+        The patron search menu screen of BAT. Allows users to enter a name or age (one
         or the other, not both), and have the details of any patrons with that name or
         age printed out.
         '''
@@ -216,17 +215,16 @@ class BatUI():
 
         patrons_found = []
 
-        match choice:
-            case 1:
-                name = user_input.read_string("Enter name: ")
-                patrons_found = search.find_patron_by_name(name, self._data_manager._patron_data)
-            case 2:
-                age = user_input.read_integer("Enter age: ")
-                patrons_found = search.find_patron_by_age(age, self._data_manager._patron_data)
-            case 3:
-                return self._main_menu
-            case _:
-                return self._search_for_patron
+        if choice == 1:
+            name = user_input.read_string("Enter name: ")
+            patrons_found = search.find_patron_by_name(name, self._data_manager._patron_data)
+        elif choice == 2:
+            age = user_input.read_integer("Enter age: ")
+            patrons_found = search.find_patron_by_age(age, self._data_manager._patron_data)
+        elif choice == 3:
+            return self._main_menu
+        else:
+            return self._search_for_patron
 
         if len(patrons_found) == 0:
             print("NO PATRONS FOUND MATCHING SEARCH DATA.")
@@ -234,9 +232,9 @@ class BatUI():
             print("PATRON(S) FOUND: ")
             for p in patrons_found:
                 print(p, end='\n')
-        
+
         return self._search_for_patron
-    
+
     def _register_patron(self):
         '''
         The register patron menu screen of BAT. Allows the user to create a new
@@ -256,7 +254,7 @@ class BatUI():
         self._data_manager.register_patron(patron_name, patron_age)
 
         return self._main_menu
-    
+
     def _access_makerspace(self):
         '''
         The makerspace validation menu screen of BAT. Allows the user to
@@ -272,20 +270,22 @@ class BatUI():
             | BAT: Validate Makerspace Access |
             -----------------------------------
             """)
-        
+
         name = user_input.read_string("Enter name: ")
         age = user_input.read_integer("Enter age: ")
 
         patron = search.find_patron_by_name_and_age(name, age, self._data_manager._patron_data)
 
-        if (patron == None):
+        if patron is None:
             print("!!! NO SUCH PATRON")
         else:
-            allowed = logic.can_use_makerspace(patron._age, patron._outstanding_fees, patron._makerspace_training)
+            allowed = logic.can_use_makerspace(
+                patron._age, patron._outstanding_fees, patron._makerspace_training
+            )
             if allowed:
-                print(f"{patron._name} is allowed to use the makerspace")
+                print("{} is allowed to use the makerspace".format(patron._name))
             else:
-                print(f"{patron._name} is NOT allowed to use the makerspace")
+                print("{} is NOT allowed to use the makerspace".format(patron._name))
 
         return self._main_menu
 
@@ -297,5 +297,4 @@ class BatUI():
         print("Bye...")
         self._data_manager.save_patrons()
         self._data_manager.save_catalogue()
-
         return self._quit
