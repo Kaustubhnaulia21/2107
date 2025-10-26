@@ -5,7 +5,6 @@ Assignment code for FIT2107 Software Quality and Testing.
 Not to be shared or distributed without permission.
 '''
 
-
 def find_patron_by_name(name, patron_data):
     '''
     Find all the patrons with the given name.
@@ -13,7 +12,7 @@ def find_patron_by_name(name, patron_data):
         Args:
             name (string): the name to search for.
             patron_data: the patron data to search (from a DataManager).
-
+        
         Returns:
             a list of patrons with the given name, or an empty list if
             none were found.
@@ -21,7 +20,7 @@ def find_patron_by_name(name, patron_data):
     found = []
 
     for patron in patron_data:
-        if patron._name.lower() == name.lower():
+        if patron._name == name:
             found.append(patron)
 
     return found
@@ -33,7 +32,7 @@ def find_patron_by_age(age, patron_data):
         Args:
             age (int): the age to search for.
             patron_data: the patron data to search (from a DataManager).
-
+        
         Returns:
             a list of patrons with the given age, or an empty list if
             none were found.
@@ -55,7 +54,7 @@ def find_patron_by_name_and_age(name, age, patron_data):
             name (string): the name to search for.
             age (int): the age to search for.
             patron_data: the patron data to search (from a DataManager).
-
+        
         Returns:
             a patron with the given name and age, or None.
     '''

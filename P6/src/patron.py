@@ -55,7 +55,7 @@ class Patron():
 
     def load_loans(self, json_record, library_catalogue):
         '''
-        Load information about a patron's loans from JSON.a
+        Load information about a patron's loans from JSON.
         '''
         loans = []
         for loan_info in json_record:
