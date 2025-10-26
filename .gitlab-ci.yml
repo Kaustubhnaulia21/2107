@@ -3,3 +3,4 @@ test-job:
     - fit2107
   script:
     - echo "This job tests something"
+    
