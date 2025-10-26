@@ -1,4 +1,4 @@
-﻿'''
+'''
 Author: Charlotte Pierce
 
 Assignment code for FIT2107 Software Quality and Testing.
